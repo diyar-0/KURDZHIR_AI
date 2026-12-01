@@ -56,6 +56,13 @@ export default function Sidebar({
 
   const sidebarVisible = compactLayout ? mobileOpen : !collapsed
 
+  const accountUser = account?.user
+  const displayName =
+    accountUser?.user_metadata?.full_name ||
+    accountUser?.user_metadata?.name ||
+    accountUser?.email?.split('@')[0] ||
+    NAME
+
   const groups = useMemo(
     () => groupChats(chats.filter((c) => chatMatches(c, query))),
     [chats, query],
@@ -645,13 +652,13 @@ export default function Sidebar({
           <>
             <span className="me-content">
               <span className="me-t">
-                <b>{NAME}</b>
+                <b dir="auto">{displayName}</b>
                 <small>
                   <span className={'live-dot' + (isLive ? ' on' : '')} />
                   {isLive ? 'بەستراوە بە AI' : 'دەمۆ'}
                 </small>
               </span>
-              <span className="avatar">{NAME.charAt(0)}</span>
+              <span className="avatar">{displayName.charAt(0).toUpperCase()}</span>
             </span>
           </>
         )}
