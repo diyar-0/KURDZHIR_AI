@@ -11,10 +11,6 @@ import {
   TEXT_FILE_TYPES,
   VOICE_LANG,
 } from '../data.js'
-import * as pdfjs from 'pdfjs-dist'
-import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url'
-
-pdfjs.GlobalWorkerOptions.workerSrc = pdfWorkerUrl
 
 function readAsDataUrl(file) {
   return new Promise((resolve, reject) => {
@@ -48,7 +44,13 @@ async function compressImage(file) {
 }
 
 async function readPdfText(file) {
-  const pdf = await pdfjs.getDocument({ data: await file.arrayBuffer() }).promise
+  const [{ getDocument, GlobalWorkerOptions }, { default: pdfWorkerUrl }] =
+    await Promise.all([
+      import('pdfjs-dist'),
+      import('pdfjs-dist/build/pdf.worker.min.mjs?url'),
+    ])
+  GlobalWorkerOptions.workerSrc = pdfWorkerUrl
+  const pdf = await getDocument({ data: await file.arrayBuffer() }).promise
   if (pdf.numPages > 40) throw new Error('PDF زیاتر لە ٤٠ لاپەڕەیە.')
 
   const pages = []

@@ -76,11 +76,13 @@ VITE_SUPABASE_ANON_KEY=
 - Google Sign-In and chat synchronization through Supabase.
 - Conversation import and export.
 - Chat clearing and account deletion.
+- Kurdish Sorani writing helpers for spelling, formal tone, simplification, and summaries.
 - Confirmation before deleting unpinned conversations; pinned conversations are preserved.
 - Gemini model selection through settings.
 - Markdown rendering and code blocks with copy functionality.
 - Stop, regenerate, rate, and copy controls for every AI response.
 - File attachments: text, text-based PDF, and JPG/PNG/WebP images (up to 3 files).
+- Clickable citations for web-search results.
 - Voice input, with Chrome and Edge recommended.
 - Light and dark themes.
 - Responsive layout and keyboard controls.
@@ -100,7 +102,7 @@ VITE_SUPABASE_ANON_KEY=
 4. Go to **Authentication → Providers → Google** and enable Google authentication.
 5. Configure your OAuth Client ID and Secret in the Supabase Dashboard.
 6. Register the Supabase Redirect URI in Google Cloud Console.
-7. Add `http://localhost:5173` to your Site URL / Redirect URLs.
+7. In **Authentication → URL Configuration**, set the Site URL to your production domain (for example, `https://kurdzhirai.netlify.app`). Add both the production domain (`https://kurdzhirai.netlify.app/**`) and local development URL (`http://localhost:5173/**`) to the Redirect URLs allowlist. Do not use localhost as the production Site URL.
 8. Execute the following SQL migration in the Supabase SQL Editor:
 
 `supabase/migrations/20261109000000_initial.sql`
@@ -116,6 +118,18 @@ supabase functions deploy delete-account
 After changing `.env`, restart the development server.
 
 Without Supabase configuration, the application continues to work locally, but Google Sign-In and cloud synchronization will be unavailable.
+
+### Staging Google Sign-In smoke test
+
+Use a dedicated Google test account that is allowed by your OAuth consent configuration. Do not use real user data.
+
+1. Open the staging Netlify domain in a clean browser profile and confirm the signed-out guest state.
+2. Create a temporary guest chat, then sign in. Confirm Google returns to the same staging domain, and the account name and email appear. Reload once and confirm the session remains signed in.
+3. Create a uniquely named chat while signed in, then sign out without reloading. Confirm the guest name and local guest chat return.
+4. Clear the guest chats from the account panel, sign in with a second test account, and confirm the first account's uniquely named chat is not shown.
+5. Sign out and confirm the guest state is restored.
+
+Use separate test accounts and temporary data. Clearing guest chats removes only the local guest copy; it does not delete copies already synced to an account.
 
 ## AI & Web Search Configuration
 
@@ -237,11 +251,13 @@ VITE_SUPABASE_ANON_KEY=
 - چوونەژوورەوە بە Google و هاوکاتکردنی گفتوگۆکان لە ڕێگەی Supabase.
 - هاوردە و هەناردەکردنی گفتوگۆکان.
 - پاککردنەوەی چات و سڕینەوەی هەژمار.
+- یارمەتیی نووسینی کوردی سۆرانی بۆ ڕاستکردنەوە، فەرمی‌کردن، سادەکردنەوە و پوختەکردنەوە.
 - پشتڕاستکردنەوە پێش سڕینەوەی چاتە ناپینکراوەکان؛ چاتە پینکراوەکان دەمێننەوە.
 - هەڵبژاردنی مۆدێلی Gemini لە ڕێکخستنەکاندا.
 - پیشاندانی Markdown و بلۆکی کۆد لەگەڵ تایبەتمەندیی کۆپیکردن.
 - کۆنترۆڵی وەستاندن، دووبارەکردنەوە، هەڵسەنگاندن و کۆپیکردن بۆ هەر وەڵامێکی AI.
 - هاوپێچکردنی فایل: دەق، PDF ـی دەقی و وێنەی JPG/PNG/WebP (تا ٣ فایل).
+- لینک و سەرچاوەی کلیک‌لێدراو بۆ ئەنجامی گەڕانی وێب.
 - نووسین بە دەنگ، بە پێشنیاری Chrome و Edge.
 - ڕووکاری ڕۆژ و شەو.
 - دیزاینی Responsive و کۆنترۆڵی کیبۆرد.
@@ -266,7 +282,7 @@ VITE_SUPABASE_ANON_KEY=
 
 ٦. Redirect URI ـی Supabase لە Google Cloud Console تۆمار بکە.
 
-٧. `http://localhost:5173` لە Site URL / Redirect URLs زیاد بکە.
+٧. لە **Authentication → URL Configuration**، Site URL ـەکە دابنێ بە دۆمەینی Production ـەکەت (بۆ نموونە `https://kurdzhirai.netlify.app`). دۆمەینی Production (`https://kurdzhirai.netlify.app/**`) و ناونیشانی گەشەپێدانی ناوخۆیی (`http://localhost:5173/**`) وەک Redirect URLs زیاد بکە. Localhost مەکە بە Site URL ـی Production.
 
 ٨. ئەم SQL Migration ـە لە SQL Editor ـی Supabase جێبەجێ بکە:
 
@@ -283,6 +299,18 @@ supabase functions deploy delete-account
 دوای گۆڕینی `.env`، سێرڤەری گەشەپێدان دووبارە هەڵبکەرەوە.
 
 بێ ڕێکخستنی Supabase، ئەپەکە بە شێوەی ناوخۆیی کاردەکات، بەڵام چوونەژوورەوە بە Google و هاوکاتکردنی داتا لە Cloud بەردەست نابن.
+
+### تاقیکردنەوەی چوونەژوورەوەی Google لە Staging
+
+هەژمارێکی تاقیکردنەوەی Google بەکاربهێنە کە لە ڕێکخستنی OAuth ڕێگەپێدراو بێت. داتای بەکارهێنەری ڕاستەقینە بەکارمەهێنە.
+
+١. دۆمەینی Staging ـی Netlify لە Profile ـێکی پاکی براوزەر بکەرەوە و دڵنیابە لە دۆخی میوانییە.
+٢. چاتێکی کاتی وەک میوان دروست بکە، پاشان بچۆ ژوورەوە. دڵنیابە Google بۆ هەمان دۆمەینی Staging دەگەڕێتەوە و ناو و ئیمەیڵی هەژمارەکە دەردەکەون. جارێک پەڕەکە نوێ بکەرەوە و دڵنیابە هێشتا چووتە ژوورەوە.
+٣. لە کاتی چوونەژوورەوە چاتێک بە ناوێکی تایبەت دروست بکە، پاشان بەبێ نوێکردنەوەی پەڕەکە بچۆ دەرەوە. دڵنیابە ناوی میوان و چاتی ناوخۆیی دەگەڕێنەوە.
+٤. لە پەڕەی هەژمارەوە چاتەکانی میوان پاک بکەرەوە، بە هەژمارێکی تاقیکردنەوەی دووەم بچۆ ژوورەوە و دڵنیابە چاتی تایبەتی هەژماری یەکەم نادیارە.
+٥. بچۆ دەرەوە و دڵنیابە دۆخی میوان دەگەڕێتەوە.
+
+هەژماری تاقیکردنەوە و داتای کاتی بەکاربهێنە. پاککردنەوەی چاتی میوان تەنها کۆپی ناوخۆییەکە دەسڕێتەوە؛ کۆپییەکانی کە پێشتر بۆ هەژمارێک sync کراون ناسڕێتەوە.
 
 ## ڕێکخستنی AI و گەڕانی وێب
 

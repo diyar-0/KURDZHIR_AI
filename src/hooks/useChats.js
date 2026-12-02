@@ -117,6 +117,18 @@ export function useChats(userId = null, authLoading = false) {
     })
   }, [owner])
 
+  const clearGuestChats = useCallback(() => {
+    if (authLoading || userId) {
+      throw new Error('چاتەکانی میوان تەنها کاتێک دەتوانرێت پاک بکرێنەوە کە چوونەژوورەوە نەکراوە.')
+    }
+
+    localStorage.removeItem(storageKey('guest'))
+    localStorage.removeItem(KEY)
+    setStored({ owner: 'guest', chats: [] })
+    setSyncReadyFor(null)
+    setSyncStatus('local')
+  }, [authLoading, userId])
+
   useEffect(() => {
     if (stored.owner !== owner || authLoading) return
     const error = save(storageKey(owner), stored.chats.slice(0, MAX_CHATS))
@@ -217,5 +229,5 @@ export function useChats(userId = null, authLoading = false) {
     }
   }, [owner, userId, syncReadyFor])
 
-  return [chats, setChats, { syncStatus }]
+  return [chats, setChats, { syncStatus, clearGuestChats }]
 }

@@ -3,14 +3,29 @@
 
 export function parseInline(s) {
   const out = []
-  const re = /(\*\*[^*\n]+\*\*|`[^`\n]+`)/g
+  const re = /(\[[^\]\n]+\]\(https?:\/\/[^\s)]+\)|\*\*[^*\n]+\*\*|`[^`\n]+`)/gi
   let last = 0
   let m
   while ((m = re.exec(s)) !== null) {
     if (m.index > last) out.push({ t: 'text', v: s.slice(last, m.index) })
     const tok = m[0]
-    if (tok.startsWith('**')) out.push({ t: 'b', v: tok.slice(2, -2) })
-    else out.push({ t: 'code', v: tok.slice(1, -1) })
+    const link = tok.match(/^\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)$/i)
+    if (link) {
+      try {
+        const url = new URL(link[2])
+        if (url.protocol === 'http:' || url.protocol === 'https:') {
+          out.push({ t: 'link', v: link[1], href: url.href })
+        } else {
+          out.push({ t: 'text', v: tok })
+        }
+      } catch {
+        out.push({ t: 'text', v: tok })
+      }
+    } else if (tok.startsWith('**')) {
+      out.push({ t: 'b', v: tok.slice(2, -2) })
+    } else {
+      out.push({ t: 'code', v: tok.slice(1, -1) })
+    }
     last = m.index + tok.length
   }
   if (last < s.length) out.push({ t: 'text', v: s.slice(last) })

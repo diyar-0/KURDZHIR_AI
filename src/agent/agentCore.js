@@ -21,6 +21,56 @@ function getErrorMessage(error) {
   return error instanceof Error ? error.message : String(error)
 }
 
+function getSearchSources(toolResult) {
+  if (
+    toolResult?.name !== 'search_web' ||
+    typeof toolResult.response?.result !== 'string'
+  ) return []
+
+  let data
+  try {
+    data = JSON.parse(toolResult.response.result)
+  } catch (error) {
+    console.error('[Search Source Parse Error]', error)
+    return []
+  }
+
+  if (!Array.isArray(data?.results)) return []
+
+  return data.results.flatMap((item) => {
+    if (typeof item?.url !== 'string') return []
+
+    try {
+      const url = new URL(item.url)
+      if (!['http:', 'https:'].includes(url.protocol)) return []
+      return [{
+        url: url.href,
+        title: String(item.title || url.hostname),
+      }]
+    } catch (error) {
+      console.error('[Search Source URL Error]', error)
+      return []
+    }
+  })
+}
+
+function appendSearchSources(text, sources, onText) {
+  const unique = [...new Map(sources.map((source) => [source.url, source])).values()]
+    .filter((source) => !text.includes(source.url))
+    .slice(0, 5)
+  if (unique.length === 0) return text
+
+  const links = unique
+    .map(({ url, title }) => {
+      const safeTitle = title.replace(/[\[\]()*\n\r]/g, ' ').trim() || new URL(url).hostname
+      return `- [${safeTitle}](${url})`
+    })
+    .join('\n')
+  const footer = `\n\n**سەرچاوەکان:**\n${links}`
+  onText?.(footer)
+  return text + footer
+}
+
 async function geminiRequest({
   model,
   apiKey,
@@ -213,6 +263,7 @@ async function runGroqAgent({
       ? 4096
       : 2048
   let completedToolRounds = 0
+  const searchSources = []
 
   while (completedToolRounds < MAX_TOOL_ROUNDS) {
     onStatus?.({
@@ -243,7 +294,7 @@ async function runGroqAgent({
         : ''
       if (!text) throw new Error('Groq هیچ دەقێکی وەڵامی نەگەڕاندەوە.')
       onText?.(text)
-      return text
+      return appendSearchSources(text, searchSources, onText)
     }
 
     messages.push(assistantMessage)
@@ -270,6 +321,7 @@ async function runGroqAgent({
       })
 
       const result = await executeToolCall({ name, args }, { apiKey, model, signal })
+      searchSources.push(...getSearchSources(result))
       const failed = Boolean(result.response?.error)
       onStatus?.({
         type: failed ? 'tool_error' : 'tool_success',
@@ -306,7 +358,8 @@ async function runGroqAgent({
     },
   })
 
-  return readGroqStream(finalResponse, onText)
+  const finalText = await readGroqStream(finalResponse, onText)
+  return appendSearchSources(finalText, searchSources, onText)
 }
 
 async function readFinalStream(response, onText, onSources) {
@@ -502,6 +555,7 @@ export async function runAgent({
 
 ئەنجامی ڕاستەقینەی ئامرازەکان بەکاربهێنە.
 هیچ ئەنجامێکی ساختە مەنووسە.
+ئەگەر ئامرازی search_web بەکارهێنا، بۆ زانیارییە پشتبەستووەکان بە لینک سەرچاوەکان ئاماژە بکە.
 ئەگەر ئامرازێک شکستی هێنا، بەکارهێنەر ئاگادار بکەرەوە.
 بە کوردی سۆرانی وەڵام بدەرەوە، مەگەر بەکارهێنەر زمانێکی تر بخوازێت.
 `,
@@ -526,6 +580,7 @@ export async function runAgent({
   }
 
   let completedToolRounds = 0
+  const searchSources = []
 
   while (completedToolRounds < MAX_TOOL_ROUNDS) {
     onStatus?.({
@@ -586,7 +641,7 @@ export async function runAgent({
       const text = extractText(data)
       if (!text) throw new Error('Gemini هیچ دەقێکی وەڵامی نەگەڕاندەوە.')
       onText?.(text)
-      return text
+      return appendSearchSources(text, searchSources, onText)
     }
 
     contents.push({
@@ -617,6 +672,7 @@ export async function runAgent({
           model,
           signal,
         })
+        searchSources.push(...getSearchSources(result))
 
         console.log(`[Agent Tool Result] ${call.name} completed`)
 
@@ -692,5 +748,6 @@ export async function runAgent({
     },
   })
 
-  return readFinalStream(finalResponse, onText)
+  const finalText = await readFinalStream(finalResponse, onText)
+  return appendSearchSources(finalText, searchSources, onText)
 }

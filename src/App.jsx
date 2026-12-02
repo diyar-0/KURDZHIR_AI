@@ -213,6 +213,21 @@ export default function App() {
     }
   }, [auth, notify])
 
+  const clearGuestChats = useCallback(() => {
+    if (auth.loading || auth.user) return false
+
+    try {
+      chatSync.clearGuestChats()
+      setActiveId(null)
+      notify('چاتەکانی میوان لەم براوزەرە پاککرانەوە.')
+      return true
+    } catch (error) {
+      console.error('[Guest Chat Cleanup Error]', error)
+      notify('نەتوانرا چاتە ناوخۆییەکان پاک بکرێنەوە. ڕێگەپێدانی خەزنکردنی براوزەر بپشکنە.')
+      return false
+    }
+  }, [auth.loading, auth.user, chatSync.clearGuestChats, notify])
+
   const deleteAccount = useCallback(async () => {
     await auth.deleteAccount()
     if (auth.user?.id) {
@@ -583,6 +598,8 @@ export default function App() {
           onDeleteAccount: deleteAccount,
           deletableChatCount: chats.filter((item) => !item.pinned).length,
           onDeleteChats: deleteUnpinnedChats,
+          guestChatCount: chats.length,
+          onClearGuestChats: clearGuestChats,
           open: activeTopPanel === 'account',
           onOpenChange: (open) => setActiveTopPanel(open ? 'account' : null),
         }}

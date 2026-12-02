@@ -42,8 +42,11 @@ export function useSpeech(lang, { onText, onError }) {
     try {
       rec.start()
       setListening(true)
-    } catch {
+    } catch (error) {
       setListening(false)
+      cbError.current?.(
+        error?.name === 'NotAllowedError' ? 'not-allowed' : 'service-not-allowed',
+      )
     }
   }, [lang])
 

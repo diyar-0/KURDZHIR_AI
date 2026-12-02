@@ -8,6 +8,13 @@ function Inline({ parts }) {
       {parts.map((p, i) => {
         if (p.t === 'b') return <strong key={i}>{p.v}</strong>
         if (p.t === 'code') return <code key={i} className="ic">{p.v}</code>
+        if (p.t === 'link') {
+          return (
+            <a key={i} href={p.href} target="_blank" rel="noopener noreferrer">
+              {p.v}
+            </a>
+          )
+        }
         return <span key={i}>{p.v}</span>
       })}
     </>

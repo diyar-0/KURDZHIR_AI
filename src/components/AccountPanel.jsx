@@ -25,6 +25,8 @@ export default function AccountPanel({
   onDeleteAccount,
   deletableChatCount,
   onDeleteChats,
+  guestChatCount,
+  onClearGuestChats,
 }) {
   const inputRef = useRef(null)
   const accountRef = useRef(null)
@@ -178,6 +180,23 @@ export default function AccountPanel({
             >
               <span className="google-mark" aria-hidden="true">G</span>
               {loading ? 'چاوەڕێ بکە...' : 'چوونەژوورەوە بە Gmail'}
+            </button>
+            <p>
+              چاتەکانی میوان لەم براوزەرە خەزن دەکرێن. پاککردنەوە تەنها کۆپی ناوخۆییەکە دەسڕێتەوە؛ کۆپییەکانی هەژمارەکەت ناگۆڕێت.
+            </p>
+            <button
+              type="button"
+              className="account-action danger"
+              disabled={loading || guestChatCount === 0}
+              onClick={() => {
+                if (!window.confirm('دڵنیایت؟ هەموو چاتەکانی میوان لەم براوزەرە پاک دەکرێنەوە.')) {
+                  return
+                }
+                if (onClearGuestChats()) onOpenChange(false)
+              }}
+            >
+              <Icon name="trash" size={16} />
+              پاککردنەوەی چاتەکانی میوان ({guestChatCount})
             </button>
           </>
         )}
