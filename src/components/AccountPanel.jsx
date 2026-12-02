@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import Icon from './Icon.jsx'
 import { useToast } from './Toast.jsx'
-import { NAME } from '../data.js'
+import { getDisplayName } from '../lib/userName.js'
 
 const SYNC_LABELS = {
   local: 'چاتەکان لەم ئامێرە خەزن دەکرێن',
@@ -30,6 +30,7 @@ export default function AccountPanel({
   const accountRef = useRef(null)
   const [confirmDeleteChats, setConfirmDeleteChats] = useState(false)
   const notify = useToast()
+  const displayName = getDisplayName(user)
 
   useEffect(() => {
     if (!open) {
@@ -106,12 +107,13 @@ export default function AccountPanel({
         aria-hidden={!open}
       >
         <div className="account-profile">
-          <span className="avatar">{(user?.email || NAME).charAt(0).toUpperCase()}</span>
+          <span className="avatar">{displayName.charAt(0).toUpperCase()}</span>
           <div className="account-profile-text">
-            <b dir="auto">{user?.email || NAME}</b>
+            <b dir="auto">{displayName}</b>
+            {user?.email && <small dir="ltr">{user.email}</small>}
             <small>{user
               ? SYNC_LABELS[syncStatus] || SYNC_LABELS.local
-              : 'هەژماری کەسی'}</small>
+              : 'داخیل نەبوویت'}</small>
           </div>
         </div>
         <div className="account-divider" />

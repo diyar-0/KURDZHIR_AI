@@ -3,7 +3,7 @@ import Icon from './Icon.jsx'
 import Sun from './Sun.jsx'
 import AccountPanel from './AccountPanel.jsx'
 import { useToast } from './Toast.jsx'
-import { NAME } from '../data.js'
+import { getDisplayName } from '../lib/userName.js'
 import { chatMatches, groupChats } from '../lib/chats.js'
 import { copyText } from '../lib/clipboard.js'
 
@@ -56,12 +56,7 @@ export default function Sidebar({
 
   const sidebarVisible = compactLayout ? mobileOpen : !collapsed
 
-  const accountUser = account?.user
-  const displayName =
-    accountUser?.user_metadata?.full_name ||
-    accountUser?.user_metadata?.name ||
-    accountUser?.email?.split('@')[0] ||
-    NAME
+  const displayName = getDisplayName(account?.user)
 
   const groups = useMemo(
     () => groupChats(chats.filter((c) => chatMatches(c, query))),
