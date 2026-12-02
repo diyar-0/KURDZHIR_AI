@@ -30,7 +30,7 @@ export default function AccountPanel({
   const accountRef = useRef(null)
   const [confirmDeleteChats, setConfirmDeleteChats] = useState(false)
   const notify = useToast()
-  const displayName = getDisplayName(user)
+  const displayName = loading ? '...' : getDisplayName(user)
 
   useEffect(() => {
     if (!open) {

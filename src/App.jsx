@@ -650,7 +650,7 @@ export default function App() {
           }}
         >
           <div className={'col' + (!chat ? ' welcome-col' : '')}>
-            {!chat && <Welcome />}
+            {!chat && <Welcome user={auth.user} loading={auth.loading} />}
 
             {messages.map((m, i) =>
               m.role === 'user' ? (

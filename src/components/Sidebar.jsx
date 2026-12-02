@@ -56,7 +56,7 @@ export default function Sidebar({
 
   const sidebarVisible = compactLayout ? mobileOpen : !collapsed
 
-  const displayName = getDisplayName(account?.user)
+  const displayName = account?.loading ? '...' : getDisplayName(account?.user)
 
   const groups = useMemo(
     () => groupChats(chats.filter((c) => chatMatches(c, query))),

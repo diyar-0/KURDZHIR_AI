@@ -162,12 +162,6 @@ export function useChats(userId = null, authLoading = false) {
         if (active) {
           setSyncStatus('synced')
           syncErrorShown.current = false
-          try {
-            localStorage.removeItem(storageKey('guest'))
-            localStorage.removeItem(KEY)
-          } catch (error) {
-            console.error('[Legacy Chat Cache Cleanup Error]', error)
-          }
         }
       } catch (error) {
         if (!active) return
