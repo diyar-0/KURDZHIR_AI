@@ -117,15 +117,16 @@ kbd { font-family: var(--font-mono); }
 .brand { display: flex; align-items: center; gap: 10px; padding-inline: 6px; font-family: var(--font-display); font-weight: 700; font-size: 16px; letter-spacing: 0.1em; }
 .brand { min-width: 0; flex: 1 1 auto; }
 .brand > span[dir="ltr"] { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.side-toggle { flex: none; width: 36px; height: 36px; border-color: transparent; background: transparent; color: var(--muted); }
-.side-toggle:hover { background: var(--surface-3); color: var(--fg); border-color: transparent; }
+.brand-sun-toggle { display: grid; place-items: center; flex: none; width: 40px; height: 40px; padding: 0; border: 1px solid transparent; border-radius: var(--r-md); background: transparent; color: inherit; cursor: pointer; }
+.brand-sun-toggle:hover { background: var(--surface-3); }
+.brand-sun-toggle:focus-visible { outline: none; box-shadow: var(--ring); }
 
 .side.collapsed { align-items: center; padding-inline: 8px; gap: 12px; }
 .side.collapsed .side-head { flex-direction: column; gap: 12px; }
+.side.collapsed .brand { justify-content: center; flex: none; padding-inline: 0; }
 .side.collapsed .brand > span[dir="ltr"],
 .side.collapsed > :not(.side-head):not(.new):not(.rail-action):not(.side-account):not(.side-resizer),
 .side.collapsed .control-label { display: none; }
-.side.collapsed .side-toggle { width: 40px; height: 40px; }
 .side.collapsed .new,
 .rail-action { width: 42px; height: 42px; display: grid; place-items: center; padding: 0; flex: none; }
 .rail-action { border-radius: var(--r-md); color: var(--muted); }

@@ -385,21 +385,20 @@ export default function Sidebar({
     >
       <div className="side-head">
         <div className="brand">
-          <Sun size={34} state={sunState} />
+          <button
+            className="brand-sun-toggle"
+            type="button"
+            aria-label={compactLayout
+              ? mobileOpen ? 'داخستنی لیستی گفتوگۆکان' : 'کردنەوەی لیستی گفتوگۆکان'
+              : collapsed ? 'کردنەوەی لیستی گفتوگۆکان' : 'بچووککردنەوەی سایدبار'}
+            aria-expanded={compactLayout ? mobileOpen : !collapsed}
+            aria-controls="sidebar"
+            onClick={onToggleCollapse}
+          >
+            <Sun size={34} state={sunState} />
+          </button>
           <span dir="ltr">KURDZHIR AI</span>
         </div>
-        <button
-          className="icon-btn side-toggle"
-          type="button"
-          aria-label={compactLayout
-            ? mobileOpen ? 'داخستنی لیستی گفتوگۆکان' : 'کردنەوەی لیستی گفتوگۆکان'
-            : collapsed ? 'کردنەوەی لیستی گفتوگۆکان' : 'بچووککردنەوەی سایدبار'}
-          aria-expanded={compactLayout ? mobileOpen : !collapsed}
-          aria-controls="sidebar"
-          onClick={onToggleCollapse}
-        >
-          <Icon name={compactLayout && mobileOpen ? 'close' : 'menu'} size={18} />
-        </button>
       </div>
 
       <button
