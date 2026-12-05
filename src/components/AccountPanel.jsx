@@ -186,14 +186,14 @@ export default function AccountPanel({
             )}
           </>
         )}
-        {user && (
+        {user && deletableChatCount > 0 && (
           <>
             <div className="account-divider" />
             {confirmDeleteChats ? (
               <div className="account-delete-confirm" role="group" aria-labelledby="delete-chats-title">
-                <b id="delete-chats-title">دڵنیایت لە سڕینەوە؟</b>
+                <b id="delete-chats-title">دڵنیایت لە سڕینەوەی چاتەکانی هەژمار؟</b>
                 <p>
-                  {deletableChatCount} چاتی ناپینکراو دەسڕدرێتەوە. چاتە پینکراوەکان دەمێننەوە.
+                  {deletableChatCount} چاتی ناپینکراوی هەژمار دەسڕدرێتەوە. چاتە پینکراوەکان دەمێننەوە.
                 </p>
                 <div className="account-delete-actions">
                   <button
@@ -221,12 +221,11 @@ export default function AccountPanel({
               <button
                 type="button"
                 className="account-action danger"
-                disabled={deletableChatCount === 0}
-                aria-label={`سڕینەوەی ${deletableChatCount} چاتی ناپینکراو`}
+                aria-label={`سڕینەوەی ${deletableChatCount} چاتی ناپینکراوی هەژمار`}
                 onClick={() => setConfirmDeleteChats(true)}
               >
                 <Icon name="trash" size={16} />
-                سڕینەوەی چاتەکان ({deletableChatCount})
+                سڕینەوەی چاتەکانی هەژمار ({deletableChatCount})
               </button>
             )}
           </>
