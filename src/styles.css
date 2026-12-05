@@ -229,6 +229,7 @@ kbd { font-family: var(--font-mono); }
 .side-account .account-panel.open { opacity: 1; visibility: visible; pointer-events: auto; transform: translateY(0) scale(1); transition-delay: 0s; }
 .account-panel p { color: var(--muted); font-size: 13px; }
 .account-profile { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.account-profile .account-close { width: 30px; height: 30px; margin-inline-start: auto; }
 .account-profile-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.5; }
 .account-profile-text b { overflow-wrap: anywhere; font-size: 13px; font-weight: 600; }
 .account-profile-text small { color: var(--muted); font-size: 12px; }

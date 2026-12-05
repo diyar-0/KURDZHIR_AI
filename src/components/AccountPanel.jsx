@@ -107,6 +107,14 @@ export default function AccountPanel({
             {user?.email && <small dir="ltr">{user.email}</small>}
             {!loading && !user && <small>داخیل نەبوویت</small>}
           </div>
+          <button
+            className="icon-btn flat account-close"
+            type="button"
+            aria-label="داخستن"
+            onClick={() => onOpenChange(false)}
+          >
+            <Icon name="close" size={16} />
+          </button>
         </div>
         <div className="account-divider" />
         {user ? (
