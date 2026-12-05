@@ -168,62 +168,68 @@ export default function AccountPanel({
               <span className="google-mark" aria-hidden="true">G</span>
               {loading ? 'چاوەڕێ بکە...' : 'چوونەژوورەوە بە Gmail'}
             </button>
-            <button
-              type="button"
-              className="account-action danger"
-              disabled={loading || guestChatCount === 0}
-              onClick={() => {
-                if (!window.confirm('دڵنیایت؟ هەموو چاتەکانی میوان لەم براوزەرە پاک دەکرێنەوە.')) {
-                  return
-                }
-                if (onClearGuestChats()) onOpenChange(false)
-              }}
-            >
-              <Icon name="trash" size={16} />
-              پاککردنەوەی چاتەکانی میوان ({guestChatCount})
-            </button>
-          </>
-        )}
-        <div className="account-divider" />
-        {confirmDeleteChats ? (
-          <div className="account-delete-confirm" role="group" aria-labelledby="delete-chats-title">
-            <b id="delete-chats-title">دڵنیایت لە سڕینەوە؟</b>
-            <p>
-              {deletableChatCount} چاتی ناپینکراو دەسڕدرێتەوە. چاتە پینکراوەکان دەمێننەوە.
-            </p>
-            <div className="account-delete-actions">
+            {guestChatCount > 0 && (
               <button
                 type="button"
-                className="account-delete-cancel"
-                onClick={() => setConfirmDeleteChats(false)}
-              >
-                پاشگەزبوونەوە
-              </button>
-              <button
-                type="button"
-                className="account-delete-confirm-button"
+                className="account-action danger"
+                disabled={loading}
                 onClick={() => {
-                  setConfirmDeleteChats(false)
-                  onDeleteChats()
-                  onOpenChange(false)
+                  if (!window.confirm('دڵنیایت؟ هەموو چاتەکانی میوان لەم براوزەرە پاک دەکرێنەوە.')) {
+                    return
+                  }
+                  if (onClearGuestChats()) onOpenChange(false)
                 }}
               >
-                <Icon name="trash" size={15} />
-                بەڵێ، بیسڕەوە
+                <Icon name="trash" size={16} />
+                پاککردنەوەی چاتەکانی میوان ({guestChatCount})
               </button>
-            </div>
-          </div>
-        ) : (
-          <button
-            type="button"
-            className="account-action danger"
-            disabled={deletableChatCount === 0}
-            aria-label={`سڕینەوەی ${deletableChatCount} چاتی ناپینکراو`}
-            onClick={() => setConfirmDeleteChats(true)}
-          >
-            <Icon name="trash" size={16} />
-           سڕینەوەی چاتەکان  ({deletableChatCount})
-          </button>
+            )}
+          </>
+        )}
+        {user && (
+          <>
+            <div className="account-divider" />
+            {confirmDeleteChats ? (
+              <div className="account-delete-confirm" role="group" aria-labelledby="delete-chats-title">
+                <b id="delete-chats-title">دڵنیایت لە سڕینەوە؟</b>
+                <p>
+                  {deletableChatCount} چاتی ناپینکراو دەسڕدرێتەوە. چاتە پینکراوەکان دەمێننەوە.
+                </p>
+                <div className="account-delete-actions">
+                  <button
+                    type="button"
+                    className="account-delete-cancel"
+                    onClick={() => setConfirmDeleteChats(false)}
+                  >
+                    پاشگەزبوونەوە
+                  </button>
+                  <button
+                    type="button"
+                    className="account-delete-confirm-button"
+                    onClick={() => {
+                      setConfirmDeleteChats(false)
+                      onDeleteChats()
+                      onOpenChange(false)
+                    }}
+                  >
+                    <Icon name="trash" size={15} />
+                    بەڵێ، بیسڕەوە
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <button
+                type="button"
+                className="account-action danger"
+                disabled={deletableChatCount === 0}
+                aria-label={`سڕینەوەی ${deletableChatCount} چاتی ناپینکراو`}
+                onClick={() => setConfirmDeleteChats(true)}
+              >
+                <Icon name="trash" size={16} />
+                سڕینەوەی چاتەکان ({deletableChatCount})
+              </button>
+            )}
+          </>
         )}
       </section>
     </div>
