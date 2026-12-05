@@ -168,25 +168,23 @@ export default function AccountPanel({
               <span className="google-mark" aria-hidden="true">G</span>
               {loading ? 'چاوەڕێ بکە...' : 'چوونەژوورەوە بە Gmail'}
             </button>
-            {guestChatCount > 0 && (
-              <button
-                type="button"
-                className="account-action danger"
-                disabled={loading}
-                onClick={() => {
-                  if (!window.confirm('دڵنیایت؟ هەموو چاتەکانی میوان لەم براوزەرە پاک دەکرێنەوە.')) {
-                    return
-                  }
-                  if (onClearGuestChats()) onOpenChange(false)
-                }}
-              >
-                <Icon name="trash" size={16} />
-                پاککردنەوەی چاتەکانی میوان ({guestChatCount})
-              </button>
-            )}
+            <button
+              type="button"
+              className="account-action danger"
+              disabled={loading || guestChatCount === 0}
+              onClick={() => {
+                if (!window.confirm('دڵنیایت؟ هەموو چاتەکانی میوان لەم براوزەرە پاک دەکرێنەوە.')) {
+                  return
+                }
+                if (onClearGuestChats()) onOpenChange(false)
+              }}
+            >
+              <Icon name="trash" size={16} />
+              پاککردنەوەی چاتەکانی میوان ({guestChatCount})
+            </button>
           </>
         )}
-        {user && deletableChatCount > 0 && (
+        {user && (
           <>
             <div className="account-divider" />
             {confirmDeleteChats ? (
@@ -221,6 +219,7 @@ export default function AccountPanel({
               <button
                 type="button"
                 className="account-action danger"
+                disabled={deletableChatCount === 0}
                 aria-label={`سڕینەوەی ${deletableChatCount} چاتی ناپینکراوی هەژمار`}
                 onClick={() => setConfirmDeleteChats(true)}
               >
