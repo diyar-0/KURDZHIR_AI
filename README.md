@@ -113,6 +113,8 @@ VITE_SUPABASE_ANON_KEY=
 supabase functions deploy delete-account
 ```
 
+Edge Function ـەکە تەنها origin ـی بەرهەمهێنان و localhost ـی گەشەپێدان ڕێگەپێدەدات. ئەگەر staging ـێکی تایبەتت هەیە، origin ـەکەی لە `allowedOrigins` ـی `supabase/functions/delete-account/index.ts` زیاد بکە و دووبارە deploy ـی بکە.
+
 10. Keep `SUPABASE_SERVICE_ROLE_KEY` exclusively as an Edge Function secret. Never expose it in frontend environment variables.
 
 After changing `.env`, restart the development server.
