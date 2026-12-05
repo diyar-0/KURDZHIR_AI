@@ -89,6 +89,28 @@ export default function App() {
   const scrollRef = useRef(null)
   const stickRef = useRef(true)
 
+  useEffect(() => {
+    const abortOnPageHide = () => abortRef.current?.abort()
+    const resetOnPageShow = () => {
+      if (!abortRef.current?.signal.aborted) return
+
+      abortRef.current = null
+      setThinking(false)
+      setThinkingChatId(null)
+      setStreamingMessage(null)
+      setTypingId(null)
+    }
+
+    window.addEventListener('pagehide', abortOnPageHide)
+    window.addEventListener('pageshow', resetOnPageShow)
+
+    return () => {
+      window.removeEventListener('pagehide', abortOnPageHide)
+      window.removeEventListener('pageshow', resetOnPageShow)
+      abortRef.current?.abort()
+    }
+  }, [])
+
   const chat = chats.find((c) => c.id === activeId) || null
   const messages = chat ? chat.messages : []
 
@@ -209,7 +231,7 @@ export default function App() {
       notify('لە هەژمارەکەت چوویتە دەرەوە.')
     } catch (error) {
       console.error('[Sign Out Error]', error)
-      notify(error?.message || 'چوونەدەرەوە سەرکەوتوو نەبوو.')
+      notify('چوونەدەرەوە سەرکەوتوو نەبوو. تکایە دووبارە هەوڵ بدەرەوە.')
     }
   }, [auth, notify])
 
@@ -361,16 +383,29 @@ export default function App() {
           })
         }
       } finally {
-        setThinking(false)
-        setThinkingChatId((current) => current === cid ? null : current)
-        setStreamingMessage(null)
         if (abortRef.current === controller) {
           abortRef.current = null
+          setThinking(false)
+          setThinkingChatId(null)
+          setStreamingMessage(null)
         }
       }
     },
     [addMessage, aiSettings],
   )
+
+  const cancelReply = useCallback(() => {
+    const controller = abortRef.current
+    if (controller) {
+      abortRef.current = null
+      controller.abort()
+    }
+
+    setThinking(false)
+    setThinkingChatId(null)
+    setStreamingMessage(null)
+    setTypingId(null)
+  }, [])
 
   // ناردنی نامە
   const send = useCallback(
@@ -442,10 +477,7 @@ export default function App() {
   }, [busy, chat, messages, setChats, reply])
 
   // وەستاندنی وەڵام
-  const stop = useCallback(() => {
-    abortRef.current?.abort()
-    setTypingId(null)
-  }, [])
+  const stop = cancelReply
 
   const onTyped = useCallback((id) => {
     setTypingId((cur) => (cur === id ? null : cur))
@@ -479,17 +511,19 @@ export default function App() {
 
   // گفتوگۆی نوێ
   const newChat = useCallback(() => {
+    cancelReply()
     setActiveId(null)
     setSidebarOpen(false)
     setFocusTick((t) => t + 1)
-  }, [])
+  }, [cancelReply])
 
   // کردنەوەی گفتوگۆ
   const openChat = useCallback((id) => {
+    cancelReply()
     setActiveId(id)
     setSidebarOpen(false)
     stickRef.current = true
-  }, [])
+  }, [cancelReply])
 
   // سڕینەوەی گفتوگۆ
   const deleteChat = useCallback(
@@ -590,7 +624,6 @@ export default function App() {
           user: auth.user,
           loading: auth.loading,
           configured: auth.configured,
-          syncStatus: chatSync.syncStatus,
           onSignIn: auth.signIn,
           onSignOut: signOut,
           onExport: exportChats,

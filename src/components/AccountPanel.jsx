@@ -3,18 +3,10 @@ import Icon from './Icon.jsx'
 import { useToast } from './Toast.jsx'
 import { getDisplayName } from '../lib/userName.js'
 
-const SYNC_LABELS = {
-  local: 'چاتەکان لەم ئامێرە خەزن دەکرێن',
-  loading: 'چاتەکان بار دەکرێن...',
-  synced: 'چاتەکان sync کراون',
-  error: 'کێشە لە sync ـی چاتەکان',
-}
-
 export default function AccountPanel({
   user,
   loading,
   configured,
-  syncStatus,
   open,
   onOpenChange,
   trigger,
@@ -85,7 +77,7 @@ export default function AccountPanel({
       notify('هەژمارەکەت سڕایەوە.')
     } catch (error) {
       console.error('[Delete Account Request Error]', error)
-      notify(error?.message || 'سڕینەوەی هەژمار سەرکەوتوو نەبوو.')
+      notify('نەتوانرا هەژمارەکەت بسڕدرێتەوە. تکایە دواتر دووبارە هەوڵ بدەرەوە.')
     }
   }
 
@@ -113,9 +105,7 @@ export default function AccountPanel({
           <div className="account-profile-text">
             <b dir="auto">{displayName}</b>
             {user?.email && <small dir="ltr">{user.email}</small>}
-            <small>{user
-              ? SYNC_LABELS[syncStatus] || SYNC_LABELS.local
-              : 'داخیل نەبوویت'}</small>
+            {!loading && !user && <small>داخیل نەبوویت</small>}
           </div>
         </div>
         <div className="account-divider" />
@@ -161,9 +151,6 @@ export default function AccountPanel({
               hidden
               onChange={importBackup}
             />
-            <p>{configured
-              ? 'چاتەکان لە ئامێرەکانت sync بکە.'
-              : 'چاتەکان لەم براوزەرە خەزن دەکرێن. بۆ Gmail sign-in، Supabase ڕێکبخە.'}</p>
             <div className="account-divider" />
             <button
               type="button"
@@ -174,16 +161,13 @@ export default function AccountPanel({
                   await onSignIn()
                 } catch (error) {
                   console.error('[Google Sign-In Error]', error)
-                  notify(error?.message || 'چوونەژوورەوە بە Google سەرکەوتوو نەبوو.')
+                  notify('چوونەژوورەوە سەرکەوتوو نەبوو. تکایە دواتر دووبارە هەوڵ بدەرەوە.')
                 }
               }}
             >
               <span className="google-mark" aria-hidden="true">G</span>
               {loading ? 'چاوەڕێ بکە...' : 'چوونەژوورەوە بە Gmail'}
             </button>
-            <p>
-              چاتەکانی میوان لەم براوزەرە خەزن دەکرێن. پاککردنەوە تەنها کۆپی ناوخۆییەکە دەسڕێتەوە؛ کۆپییەکانی هەژمارەکەت ناگۆڕێت.
-            </p>
             <button
               type="button"
               className="account-action danger"

@@ -56,7 +56,6 @@ export function useChats(userId = null, authLoading = false) {
     chats: normalize(load(storageKey('guest'), load(KEY, []))),
   }))
   const [syncReadyFor, setSyncReadyFor] = useState(null)
-  const [syncStatus, setSyncStatus] = useState('local')
   const syncErrorShown = useRef(false)
   const chats = !authLoading && stored.owner === owner ? stored.chats : []
 
@@ -67,7 +66,6 @@ export function useChats(userId = null, authLoading = false) {
     const cached = normalize(load(storageKey(owner), owner === 'guest' ? load(KEY, []) : []))
     setStored({ owner, chats: cached })
     setSyncReadyFor(null)
-    setSyncStatus(userId ? 'loading' : 'local')
 
     if (!userId || !supabase) return undefined
 
@@ -86,7 +84,6 @@ export function useChats(userId = null, authLoading = false) {
       const merged = mergeChats(mergeChats(cached, guestChats), remote).slice(0, MAX_CHATS)
       setStored({ owner, chats: merged })
       setSyncReadyFor(owner)
-      setSyncStatus('synced')
       syncErrorShown.current = false
     }
 
@@ -94,9 +91,8 @@ export function useChats(userId = null, authLoading = false) {
       if (!active) return
       console.error('[Chat Sync Load Error]', error)
       setSyncReadyFor(owner)
-      setSyncStatus('error')
       if (!syncErrorShown.current) {
-        notify('نەتوانرا چاتەکان لە هەژمارەکەت وەربگیرێن. پەیوەندی ئینتەرنێت و Supabase بپشکنە.')
+        notify('نەتوانرا چاتەکان بار بکرێن. تکایە ئینتەرنێتەکەت بپشکنە و دووبارە هەوڵ بدەرەوە.')
         syncErrorShown.current = true
       }
     })
@@ -126,7 +122,6 @@ export function useChats(userId = null, authLoading = false) {
     localStorage.removeItem(KEY)
     setStored({ owner: 'guest', chats: [] })
     setSyncReadyFor(null)
-    setSyncStatus('local')
   }, [authLoading, userId])
 
   useEffect(() => {
@@ -172,15 +167,13 @@ export function useChats(userId = null, authLoading = false) {
         }
 
         if (active) {
-          setSyncStatus('synced')
           syncErrorShown.current = false
         }
       } catch (error) {
         if (!active) return
         console.error('[Chat Sync Save Error]', error)
-        setSyncStatus('error')
         if (!syncErrorShown.current) {
-          notify('چاتەکان لەسەر هەژمارەکەت sync نەبوون. دوای پشکنینی ئینتەرنێت دووبارە هەوڵ دەدرێتەوە.')
+          notify('چاتەکان نوێ نەکرانەوە. تکایە ئینتەرنێتەکەت بپشکنە و دووبارە هەوڵ بدەرەوە.')
           syncErrorShown.current = true
         }
       }
@@ -220,7 +213,6 @@ export function useChats(userId = null, authLoading = false) {
       .subscribe((status) => {
         if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
           console.error('[Chat Sync Realtime Error]', status)
-          setSyncStatus('error')
         }
       })
 
@@ -229,5 +221,5 @@ export function useChats(userId = null, authLoading = false) {
     }
   }, [owner, userId, syncReadyFor])
 
-  return [chats, setChats, { syncStatus, clearGuestChats }]
+  return [chats, setChats, { clearGuestChats }]
 }
